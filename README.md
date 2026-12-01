@@ -17,6 +17,7 @@ Web (móvil) con resultados, clasificación y calendario de la Segunda División
    - Añadir a `evolucion` el puesto y los puntos de RAPID tras la jornada.
    - Cambiar `actualizado.jornada` y `actualizado.fecha`.
 2. Ejecutar `node tools/check.mjs` → debe decir «Todo cuadra ✓».
+   Después `node tools/version.mjs` para que los navegadores no usen la versión antigua en caché.
 3. Abrir `index.html` en el navegador para revisar y publicar.
 
 Para probar la página como si fuera otro día: `index.html?hoy=2026-12-20`.
