@@ -243,8 +243,8 @@
     const yo = lista.find((x) => x.t === MI)[campo];
     const mejor = (x) => (asc ? x[campo] < yo : x[campo] > yo);
     const pos = lista.filter(mejor).length + 1;
-    const empate = lista.filter((x) => x.t !== MI && Math.abs(x[campo] - yo) < 1e-9).length > 0;
-    return { pos, empate, total: lista.length };
+    const con = lista.filter((x) => x.t !== MI && Math.abs(x[campo] - yo) < 1e-9).map((x) => x.t);
+    return { pos, empate: con.length > 0, con, total: lista.length };
   }
   // Top N de una métrica + la fila de mi equipo si no está en el top
   function topConMiEquipo(lista, campo, asc, n = 5) {
@@ -336,13 +336,17 @@
     const rCurV = rango(todos, "curV", false), rBestV = rango(todos, "bestV", false);
     const rCurSP = rango(todos, "curSP", false), rBestSP = rango(todos, "bestSP", false);
     const yo = todos.find((x) => x.t === MI);
-    const lideresDe = (campo) => {
+    // "A", "A y B", "A, B y C", "A, B, C y 2 más"
+    const nombres = (ts) => esc(ts.length <= 3 ? ts.join(", ").replace(/, ([^,]*)$/, " y $1") : `${ts.slice(0, 3).join(", ")} y ${ts.length - 3} más`);
+    const conQuien = (r) => (r.empate ? ` (empatado con ${nombres(r.con)})` : "");
+    // Si no somos los primeros, quién tiene el récord
+    const record = (campo, r) => {
+      if (r.pos === 1) return "";
       const max = Math.max(...todos.map((x) => x[campo]));
-      const ts = todos.filter((x) => x[campo] === max && x.t !== MI).map((x) => x.t);
-      return ts.length ? `Récord: ${max}${yo[campo] === max ? " · con " : " · "}${esc(ts.slice(0, 2).join(", "))}${ts.length > 2 ? ` y ${ts.length - 2} más` : ""}` : `Récord: ${max}`;
+      return ` · Récord: ${max} (${nombres(todos.filter((x) => x[campo] === max).map((x) => x.t))})`;
     };
     const ord = (r) => `${r.pos}º${r.empate ? "<sup>=</sup>" : ""}`;
-    const rPos = { pos: pos, empate: false };
+    const rPos = { pos: pos, empate: false, con: [] };
     const logros = [
       [rPos, "en la clasificación", `del Grupo ${g}`],
       [gDef, "en defensa", `del Grupo ${g}`], [gAtq, "en ataque", `del Grupo ${g}`],
@@ -352,7 +356,7 @@
       [rCurSP, "en racha sin perder", "de la división"],
     ].filter(([r]) => r.pos <= 3)
       .sort((a, b) => a[0].pos - b[0].pos)
-      .map(([r, txt, ambito]) => `<li>${medalla(r.pos)}<span><b>${r.pos}º ${txt}</b> ${ambito}${r.empate ? " (empatado)" : ""}</span></li>`).join("");
+      .map(([r, txt, ambito]) => `<li>${medalla(r.pos)}<span><b>${r.pos}º ${txt}</b> ${ambito}${conQuien(r)}</span></li>`).join("");
     const unaDec = { val: dec };
 
     const evo = D.evolucion || [];
@@ -371,8 +375,8 @@
       <div class="tiles">
         ${tile(dec(gf / j), "Goles a favor / partido", `Media del grupo: ${dec(media)}`)}
         ${tile(dec(gc / j), "Goles en contra / partido", `Media del grupo: ${dec(media)}`)}
-        ${tile(ord(gAtq), "Ataque del grupo", `de ${tabla.length} equipos`, gAtq.pos)}
-        ${tile(ord(gDef), "Defensa del grupo", `de ${tabla.length} equipos`, gDef.pos)}
+        ${tile(ord(gAtq), "Ataque del grupo", `de ${tabla.length} equipos${conQuien(gAtq)}`, gAtq.pos)}
+        ${tile(ord(gDef), "Defensa del grupo", `de ${tabla.length} equipos${conQuien(gDef)}`, gDef.pos)}
       </div>
       <h3 class="sub">Goles a favor · Grupo ${g}</h3>
       ${barras(porGF, "Goles a favor por equipo")}
@@ -382,23 +386,22 @@
 
       <h2 class="sec">En toda la Segunda División <small>${rDef.total} equipos · por partido</small></h2>
       <div class="tiles">
-        ${tile(ord(rDef), "Defensa", `${dec(gc / j)} goles en contra / partido`, rDef.pos)}
-        ${tile(ord(rAtq), "Ataque", `${dec(gf / j)} goles a favor / partido`, rAtq.pos)}
-        ${tile(ord(rPpp), "Puntos por partido", `${dec(pts / j)} pts / partido`, rPpp.pos)}
-        ${tile(ord(rDif), "Diferencia de goles", `${gf - gc > 0 ? "+" : ""}${dec((gf - gc) / j)} / partido`, rDif.pos)}
+        ${tile(ord(rDef), "Defensa", `${dec(gc / j)} goles en contra / partido${conQuien(rDef)}`, rDef.pos)}
+        ${tile(ord(rAtq), "Ataque", `${dec(gf / j)} goles a favor / partido${conQuien(rAtq)}`, rAtq.pos)}
+        ${tile(ord(rPpp), "Puntos por partido", `${dec(pts / j)} pts / partido${conQuien(rPpp)}`, rPpp.pos)}
+        ${tile(ord(rDif), "Diferencia de goles", `${gf - gc > 0 ? "+" : ""}${dec((gf - gc) / j)} / partido${conQuien(rDif)}`, rDif.pos)}
       </div>
       <h3 class="sub">Rachas en la división</h3>
       <div class="tiles">
-        ${tile(ord(rCurV), "Racha de victorias", `${yo.curV} seguidas ahora · ${lideresDe("curV")}`, rCurV.pos)}
-        ${tile(ord(rBestV), "Mejor racha de victorias", `${yo.bestV} en la temporada · ${lideresDe("bestV")}`, rBestV.pos)}
-        ${tile(ord(rCurSP), "Racha sin perder", `${yo.curSP} partidos ahora · ${lideresDe("curSP")}`, rCurSP.pos)}
-        ${tile(ord(rBestSP), "Mejor racha sin perder", `${yo.bestSP} en la temporada · ${lideresDe("bestSP")}`, rBestSP.pos)}
+        ${tile(ord(rCurV), "Racha de victorias", `${yo.curV} seguidas ahora${conQuien(rCurV)}${record("curV", rCurV)}`, rCurV.pos)}
+        ${tile(ord(rBestV), "Mejor racha de victorias", `${yo.bestV} en la temporada${conQuien(rBestV)}${record("bestV", rBestV)}`, rBestV.pos)}
+        ${tile(ord(rCurSP), "Racha sin perder", `${yo.curSP} partidos ahora${conQuien(rCurSP)}${record("curSP", rCurSP)}`, rCurSP.pos)}
+        ${tile(ord(rBestSP), "Mejor racha sin perder", `${yo.bestSP} en la temporada${conQuien(rBestSP)}${record("bestSP", rBestSP)}`, rBestSP.pos)}
       </div>
       <h3 class="sub">Menos goles en contra por partido</h3>
       ${barras(topConMiEquipo(todos, "gcp", true), "Mejores defensas de la división", { ...unaDec, tip: (t, v, jj) => `${t}: ${dec(v)} goles en contra por partido (${jj} partidos)` })}
       <h3 class="sub">Más goles a favor por partido</h3>
       ${barras(topConMiEquipo(todos, "gfp", false), "Mejores ataques de la división", { ...unaDec, tip: (t, v, jj) => `${t}: ${dec(v)} goles a favor por partido (${jj} partidos)` })}
-      ${[rDef, rAtq, rPpp, rDif, rCurV, rBestV, rCurSP, rBestSP].some((r) => r.empate) ? `<p class="fn"><sup>=</sup> empatado con otro equipo.</p>` : ""}
 
       <h2 class="sec">Resultados</h2>
       <div class="tiles">
