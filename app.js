@@ -207,19 +207,42 @@
 
   // ---------- estadísticas de mi equipo ----------
   const dec = (x) => (Math.round(x * 10) / 10).toFixed(1).replace(".", ",");
-  const tile = (valor, etiqueta, sub = "") =>
-    `<div class="tile"><b>${valor}</b><span>${etiqueta}</span>${sub ? `<small>${sub}</small>` : ""}</div>`;
+  const MEDALLAS = { 1: ["🥇", "oro"], 2: ["🥈", "plata"], 3: ["🥉", "bronce"] };
+  const medalla = (pos) => MEDALLAS[pos] ? `<span class="medal" role="img" aria-label="Medalla de ${MEDALLAS[pos][1]}" title="${pos}º puesto">${MEDALLAS[pos][0]}</span>` : "";
+  const tile = (valor, etiqueta, sub = "", pos = 0) =>
+    `<div class="tile">${medalla(pos)}<b>${valor}</b><span>${etiqueta}</span>${sub ? `<small>${sub}</small>` : ""}</div>`;
   const marcador = (p) => `${esc(p.l)} ${p.r[0]}–${p.r[1]} ${esc(p.v)}`;
 
-  function barras(filas, titulo) {
+  function barras(filas, titulo, { val = (v) => v, tip = (t, v, j) => `${t}: ${v} goles en ${j} partidos` } = {}) {
     const max = Math.max(...filas.map((f) => f[1]), 1);
     return `<div class="card bars" role="table" aria-label="${esc(titulo)}">
-      ${filas.map(([t, v, j]) => `<div class="bar-row${t === MI ? " me" : ""}" role="row" title="${esc(t)}: ${v} goles en ${j} partidos">
-        <span class="bar-name" role="cell">${esc(t)}</span>
+      ${filas.map(([t, v, j, extra]) => `<div class="bar-row${t === MI ? " me" : ""}${extra ? " gap" : ""}" role="row" title="${esc(tip(t, v, j))}">
+        <span class="bar-name" role="cell">${extra ? `<small>${esc(extra)}</small> ` : ""}${esc(t)}</span>
         <span class="bar-track" role="cell"><i style="width:${(v / max) * 100}%"></i></span>
-        <span class="bar-val" role="cell">${v}</span>
+        <span class="bar-val" role="cell">${val(v)}</span>
       </div>`).join("")}
     </div>`;
+  }
+
+  // Ranking de toda la división por partido. Devuelve {pos, empate, total}
+  function todosLosEquipos() {
+    return Object.entries(D.grupos).flatMap(([g, G]) => G.clasificacion.map(([t, pts, j, , , , gf, gc]) =>
+      ({ t, g, pts, j, gf, gc, ppp: pts / j, gfp: gf / j, gcp: gc / j, difp: (gf - gc) / j })));
+  }
+  function rango(lista, campo, asc) {
+    const yo = lista.find((x) => x.t === MI)[campo];
+    const mejor = (x) => (asc ? x[campo] < yo : x[campo] > yo);
+    const pos = lista.filter(mejor).length + 1;
+    const empate = lista.filter((x) => x.t !== MI && Math.abs(x[campo] - yo) < 1e-9).length > 0;
+    return { pos, empate, total: lista.length };
+  }
+  // Top N de una métrica + la fila de mi equipo si no está en el top
+  function topConMiEquipo(lista, campo, asc, n = 5) {
+    const ord = [...lista].sort((a, b) => (asc ? a[campo] - b[campo] : b[campo] - a[campo]));
+    const filas = ord.slice(0, n).map((x) => [x.t, x[campo], x.j]);
+    const i = ord.findIndex((x) => x.t === MI);
+    if (i >= n) filas.push([MI, ord[i][campo], ord[i].j, `${i + 1}º`]);
+    return filas;
   }
 
   function graficoPuesto(evo, nEquipos, nJornadas) {
@@ -263,8 +286,8 @@
     const [, pts, j, , , , gf, gc] = fila;
     const totJ = tabla.reduce((s, r) => s + r[2], 0), totG = tabla.reduce((s, r) => s + r[6], 0);
     const media = totG / totJ;
-    const rk = (val, asc) => [...tabla].sort((a, b) => asc ? val(a) - val(b) : val(b) - val(a)).findIndex((r) => r[0] === MI) + 1;
-    const rkAtq = rk((r) => r[6] / r[2], false), rkDef = rk((r) => r[7] / r[2], true);
+    const delGrupo = todosLosEquipos().filter((x) => Number(x.g) === g);
+    const gAtq = rango(delGrupo, "gfp", false), gDef = rango(delGrupo, "gcp", true);
     const porGF = [...tabla].sort((a, b) => b[6] - a[6] || a[2] - b[2]).map((r) => [r[0], r[6], r[2]]);
     const porGC = [...tabla].sort((a, b) => a[7] - b[7] || b[2] - a[2]).map((r) => [r[0], r[7], r[2]]);
     const distintosJ = new Set(tabla.map((r) => r[2])).size > 1;
@@ -296,8 +319,25 @@
     lideres.sort((a, b) => b.pts / b.j - a.pts / a.j);
     const filasLid = lideres.map((l) => `<tr class="${l.t === MI ? "me" : ""}"><td class="team"><span class="player">${esc(l.t)}</span><small>Grupo ${l.g}</small></td><td>${l.j}</td><td class="pts">${l.pts}</td><td>${dec(l.pts / l.j)}</td><td>${l.dif > 0 ? "+" : ""}${l.dif}</td></tr>`).join("");
 
+    // toda la división
+    const todos = todosLosEquipos();
+    const rDef = rango(todos, "gcp", true), rAtq = rango(todos, "gfp", false);
+    const rPpp = rango(todos, "ppp", false), rDif = rango(todos, "difp", false);
+    const ord = (r) => `${r.pos}º${r.empate ? "<sup>=</sup>" : ""}`;
+    const rPos = { pos: pos, empate: false };
+    const logros = [
+      [rPos, "en la clasificación", `del Grupo ${g}`],
+      [gDef, "en defensa", `del Grupo ${g}`], [gAtq, "en ataque", `del Grupo ${g}`],
+      [rDef, "en defensa", "de la división"], [rAtq, "en ataque", "de la división"],
+      [rPpp, "en puntos por partido", "de la división"], [rDif, "en diferencia de goles", "de la división"],
+    ].filter(([r]) => r.pos <= 3)
+      .sort((a, b) => a[0].pos - b[0].pos)
+      .map(([r, txt, ambito]) => `<li>${medalla(r.pos)}<span><b>${r.pos}º ${txt}</b> ${ambito}${r.empate ? " (empatado)" : ""}</span></li>`).join("");
+    const unaDec = { val: dec };
+
     const evo = D.evolucion || [];
     return `
+      ${logros ? `<h2 class="sec">Medallero <small>${esc(MI)} · tras la jornada ${D.actualizado.jornada}</small></h2><ul class="card list logros">${logros}</ul>` : ""}
       <h2 class="sec">Rachas <small>${esc(MI)} · tras la jornada ${D.actualizado.jornada}</small></h2>
       <div class="tiles">
         ${tile(actualV, actualV === 1 ? "Victoria seguida" : "Victorias seguidas", `Mejor: ${mejorV}`)}
@@ -311,14 +351,27 @@
       <div class="tiles">
         ${tile(dec(gf / j), "Goles a favor / partido", `Media del grupo: ${dec(media)}`)}
         ${tile(dec(gc / j), "Goles en contra / partido", `Media del grupo: ${dec(media)}`)}
-        ${tile(`${rkAtq}º`, "Ataque del grupo", `de ${tabla.length} equipos`)}
-        ${tile(`${rkDef}º`, "Defensa del grupo", `de ${tabla.length} equipos`)}
+        ${tile(ord(gAtq), "Ataque del grupo", `de ${tabla.length} equipos`, gAtq.pos)}
+        ${tile(ord(gDef), "Defensa del grupo", `de ${tabla.length} equipos`, gDef.pos)}
       </div>
       <h3 class="sub">Goles a favor · Grupo ${g}</h3>
       ${barras(porGF, "Goles a favor por equipo")}
       <h3 class="sub">Goles en contra · Grupo ${g}</h3>
       ${barras(porGC, "Goles en contra por equipo")}
       ${distintosJ ? `<p class="fn">Totales. No todos los equipos han jugado los mismos partidos; el puesto de ataque y defensa se calcula por partido.</p>` : ""}
+
+      <h2 class="sec">En toda la Segunda División <small>${rDef.total} equipos · por partido</small></h2>
+      <div class="tiles">
+        ${tile(ord(rDef), "Defensa", `${dec(gc / j)} goles en contra / partido`, rDef.pos)}
+        ${tile(ord(rAtq), "Ataque", `${dec(gf / j)} goles a favor / partido`, rAtq.pos)}
+        ${tile(ord(rPpp), "Puntos por partido", `${dec(pts / j)} pts / partido`, rPpp.pos)}
+        ${tile(ord(rDif), "Diferencia de goles", `${gf - gc > 0 ? "+" : ""}${dec((gf - gc) / j)} / partido`, rDif.pos)}
+      </div>
+      <h3 class="sub">Menos goles en contra por partido</h3>
+      ${barras(topConMiEquipo(todos, "gcp", true), "Mejores defensas de la división", { ...unaDec, tip: (t, v, jj) => `${t}: ${dec(v)} goles en contra por partido (${jj} partidos)` })}
+      <h3 class="sub">Más goles a favor por partido</h3>
+      ${barras(topConMiEquipo(todos, "gfp", false), "Mejores ataques de la división", { ...unaDec, tip: (t, v, jj) => `${t}: ${dec(v)} goles a favor por partido (${jj} partidos)` })}
+      ${[rDef, rAtq, rPpp, rDif].some((r) => r.empate) ? `<p class="fn"><sup>=</sup> empatado con otro equipo.</p>` : ""}
 
       <h2 class="sec">Resultados</h2>
       <div class="tiles">
