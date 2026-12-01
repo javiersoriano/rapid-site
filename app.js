@@ -225,9 +225,19 @@
   }
 
   // Ranking de toda la división por partido. Devuelve {pos, empate, total}
+  // Rachas de un equipo a partir de sus partidos jugados, en orden de fecha
+  function rachasDe(g, t) {
+    const rs = partidosDe(g).filter((p) => p.r && (p.l === t || p.v === t))
+      .sort((a, b) => key(a).localeCompare(key(b))).map((p) => resultadoPara(p, t));
+    const actual = (ok) => { let n = 0; for (let i = rs.length - 1; i >= 0 && ok(rs[i]); i--) n++; return n; };
+    const mejor = (ok) => { let m = 0, n = 0; for (const r of rs) { n = ok(r) ? n + 1 : 0; m = Math.max(m, n); } return m; };
+    const v = (r) => r === "G", sp = (r) => r !== "P";
+    return { curV: actual(v), bestV: mejor(v), curSP: actual(sp), bestSP: mejor(sp) };
+  }
+
   function todosLosEquipos() {
     return Object.entries(D.grupos).flatMap(([g, G]) => G.clasificacion.map(([t, pts, j, , , , gf, gc]) =>
-      ({ t, g, pts, j, gf, gc, ppp: pts / j, gfp: gf / j, gcp: gc / j, difp: (gf - gc) / j })));
+      ({ t, g, pts, j, gf, gc, ppp: pts / j, gfp: gf / j, gcp: gc / j, difp: (gf - gc) / j, ...rachasDe(g, t) })));
   }
   function rango(lista, campo, asc) {
     const yo = lista.find((x) => x.t === MI)[campo];
@@ -323,6 +333,14 @@
     const todos = todosLosEquipos();
     const rDef = rango(todos, "gcp", true), rAtq = rango(todos, "gfp", false);
     const rPpp = rango(todos, "ppp", false), rDif = rango(todos, "difp", false);
+    const rCurV = rango(todos, "curV", false), rBestV = rango(todos, "bestV", false);
+    const rCurSP = rango(todos, "curSP", false), rBestSP = rango(todos, "bestSP", false);
+    const yo = todos.find((x) => x.t === MI);
+    const lideresDe = (campo) => {
+      const max = Math.max(...todos.map((x) => x[campo]));
+      const ts = todos.filter((x) => x[campo] === max && x.t !== MI).map((x) => x.t);
+      return ts.length ? `Récord: ${max}${yo[campo] === max ? " · con " : " · "}${esc(ts.slice(0, 2).join(", "))}${ts.length > 2 ? ` y ${ts.length - 2} más` : ""}` : `Récord: ${max}`;
+    };
     const ord = (r) => `${r.pos}º${r.empate ? "<sup>=</sup>" : ""}`;
     const rPos = { pos: pos, empate: false };
     const logros = [
@@ -330,6 +348,8 @@
       [gDef, "en defensa", `del Grupo ${g}`], [gAtq, "en ataque", `del Grupo ${g}`],
       [rDef, "en defensa", "de la división"], [rAtq, "en ataque", "de la división"],
       [rPpp, "en puntos por partido", "de la división"], [rDif, "en diferencia de goles", "de la división"],
+      [rCurV, "en racha de victorias actual", "de la división"], [rBestV, "en mejor racha de victorias", "de la división"],
+      [rCurSP, "en racha sin perder", "de la división"],
     ].filter(([r]) => r.pos <= 3)
       .sort((a, b) => a[0].pos - b[0].pos)
       .map(([r, txt, ambito]) => `<li>${medalla(r.pos)}<span><b>${r.pos}º ${txt}</b> ${ambito}${r.empate ? " (empatado)" : ""}</span></li>`).join("");
@@ -367,11 +387,18 @@
         ${tile(ord(rPpp), "Puntos por partido", `${dec(pts / j)} pts / partido`, rPpp.pos)}
         ${tile(ord(rDif), "Diferencia de goles", `${gf - gc > 0 ? "+" : ""}${dec((gf - gc) / j)} / partido`, rDif.pos)}
       </div>
+      <h3 class="sub">Rachas en la división</h3>
+      <div class="tiles">
+        ${tile(ord(rCurV), "Racha de victorias", `${yo.curV} seguidas ahora · ${lideresDe("curV")}`, rCurV.pos)}
+        ${tile(ord(rBestV), "Mejor racha de victorias", `${yo.bestV} en la temporada · ${lideresDe("bestV")}`, rBestV.pos)}
+        ${tile(ord(rCurSP), "Racha sin perder", `${yo.curSP} partidos ahora · ${lideresDe("curSP")}`, rCurSP.pos)}
+        ${tile(ord(rBestSP), "Mejor racha sin perder", `${yo.bestSP} en la temporada · ${lideresDe("bestSP")}`, rBestSP.pos)}
+      </div>
       <h3 class="sub">Menos goles en contra por partido</h3>
       ${barras(topConMiEquipo(todos, "gcp", true), "Mejores defensas de la división", { ...unaDec, tip: (t, v, jj) => `${t}: ${dec(v)} goles en contra por partido (${jj} partidos)` })}
       <h3 class="sub">Más goles a favor por partido</h3>
       ${barras(topConMiEquipo(todos, "gfp", false), "Mejores ataques de la división", { ...unaDec, tip: (t, v, jj) => `${t}: ${dec(v)} goles a favor por partido (${jj} partidos)` })}
-      ${[rDef, rAtq, rPpp, rDif].some((r) => r.empate) ? `<p class="fn"><sup>=</sup> empatado con otro equipo.</p>` : ""}
+      ${[rDef, rAtq, rPpp, rDif, rCurV, rBestV, rCurSP, rBestSP].some((r) => r.empate) ? `<p class="fn"><sup>=</sup> empatado con otro equipo.</p>` : ""}
 
       <h2 class="sec">Resultados</h2>
       <div class="tiles">
