@@ -72,8 +72,10 @@ La tabla que manda el usuario trae nombres completos, pero **nunca escribas nomb
    - Francisco → **Francis**
    - Gonzalo L. → **Rioboo**
    - Gonzalo M. → **Maroto**
-2. **Solo el nombre**, si ningún otro jugador sin mote se llama igual (p. ej. «Yago», «Diego», «Carlos»).
-3. **Nombre y primer apellido**, si el nombre se repite (p. ej. «Juan Bonnelly», «Juan Calderón»).
+   - Carlos B. → **Carlos B**
+   - Juan B. → **Juan B**
+2. **Solo el nombre**, si ningún otro jugador sin mote se llama igual (p. ej. «Yago», «Diego»).
+3. **Nombre y primer apellido**, si el nombre se repite (p. ej. «Juan Calderón»).
 
 Si aparece un jugador nuevo y hay dudas, pregunta al usuario.
 
