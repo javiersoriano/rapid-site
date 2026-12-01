@@ -64,7 +64,7 @@
   function leerHash() {
     const h = new URLSearchParams(location.hash.slice(1));
     const g = Number(h.get("g")); if (D.grupos[g]) st.g = g;
-    const t = h.get("t"); if (["clasificacion", "jornadas", "equipo", "destacados"].includes(t)) st.tab = t;
+    const t = h.get("t"); if (["clasificacion", "jornadas", "equipo", "destacados", "estadisticas"].includes(t)) st.tab = t;
     const j = Number(h.get("j")); st.j = j || null;
     const e = h.get("e"); st.e = e && grupoDe(e) ? e : null;
   }
@@ -205,16 +205,156 @@
       <ul class="card list avisos">${av || "<li>Sin avisos.</li>"}</ul>`;
   }
 
+  // ---------- estadísticas de mi equipo ----------
+  const dec = (x) => (Math.round(x * 10) / 10).toFixed(1).replace(".", ",");
+  const tile = (valor, etiqueta, sub = "") =>
+    `<div class="tile"><b>${valor}</b><span>${etiqueta}</span>${sub ? `<small>${sub}</small>` : ""}</div>`;
+  const marcador = (p) => `${esc(p.l)} ${p.r[0]}–${p.r[1]} ${esc(p.v)}`;
+
+  function barras(filas, titulo) {
+    const max = Math.max(...filas.map((f) => f[1]), 1);
+    return `<div class="card bars" role="table" aria-label="${esc(titulo)}">
+      ${filas.map(([t, v, j]) => `<div class="bar-row${t === MI ? " me" : ""}" role="row" title="${esc(t)}: ${v} goles en ${j} partidos">
+        <span class="bar-name" role="cell">${esc(t)}</span>
+        <span class="bar-track" role="cell"><i style="width:${(v / max) * 100}%"></i></span>
+        <span class="bar-val" role="cell">${v}</span>
+      </div>`).join("")}
+    </div>`;
+  }
+
+  function graficoPuesto(evo, nEquipos, nJornadas) {
+    const W = 340, H = 180, L = 30, R = 16, T = 14, B = 26;
+    const x = (j) => L + ((j - 1) / (nJornadas - 1)) * (W - L - R);
+    const y = (p) => T + ((p - 1) / (nEquipos - 1)) * (H - T - B);
+    const grid = [1, Math.ceil(nEquipos / 2), nEquipos].map((p) =>
+      `<line x1="${L}" x2="${W - R}" y1="${y(p)}" y2="${y(p)}" class="gl"/><text x="${L - 8}" y="${y(p) + 4}" class="ax" text-anchor="end">${p}º</text>`).join("");
+    const xs = Array.from({ length: nJornadas }, (_, i) => i + 1).map((j) =>
+      `<text x="${x(j)}" y="${H - 6}" class="ax" text-anchor="middle">J${j}</text>`).join("");
+    const linea = evo.map(([j, p], i) => `${i ? "L" : "M"}${x(j)},${y(p)}`).join(" ");
+    const puntos = evo.map(([j, p, pts]) =>
+      `<g class="pt"><circle cx="${x(j)}" cy="${y(p)}" r="12" class="hit"/><circle cx="${x(j)}" cy="${y(p)}" r="4.5" class="dotm"/><title>Jornada ${j}: ${p}º · ${pts} pts</title></g>`).join("");
+    const [uj, up] = evo[evo.length - 1];
+    return `<div class="card chart">
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Puesto de ${esc(MI)} tras cada jornada: ${evo.map(([j, p]) => `J${j} ${p}º`).join(", ")}">
+        ${grid}${xs}
+        <path d="${linea}" class="ln"/>
+        ${puntos}
+        <text x="${x(uj) + 8}" y="${y(up) + 4}" class="lbl">${up}º</text>
+      </svg>
+    </div>`;
+  }
+
+  function vistaEstadisticas() {
+    const g = grupoDe(MI), G = D.grupos[g], tabla = G.clasificacion;
+    const ps = partidosDe(g).filter((p) => p.r && (p.l === MI || p.v === MI))
+      .sort((a, b) => key(a).localeCompare(key(b)))
+      .map((p) => { const [gf, gc] = p.l === MI ? p.r : [p.r[1], p.r[0]]; return { p, gf, gc, d: gf - gc, res: resultadoPara(p, MI) }; });
+    if (!ps.length) return `<p class="fn">Aún no hay partidos jugados.</p>`;
+
+    // rachas
+    const racha = (ok) => { let n = 0; for (let i = ps.length - 1; i >= 0 && ok(ps[i]); i--) n++; return n; };
+    const mejor = (ok) => { let m = 0, n = 0; for (const x of ps) { n = ok(x) ? n + 1 : 0; m = Math.max(m, n); } return m; };
+    const actualV = racha((x) => x.res === "G"), actualSP = racha((x) => x.res !== "P");
+    const mejorV = mejor((x) => x.res === "G"), mejorSP = mejor((x) => x.res !== "P");
+    const ceros = ps.filter((x) => x.gc === 0).length, sinMarcar = ps.filter((x) => x.gf === 0).length;
+
+    // ataque / defensa
+    const fila = tabla.find((r) => r[0] === MI);
+    const [, pts, j, , , , gf, gc] = fila;
+    const totJ = tabla.reduce((s, r) => s + r[2], 0), totG = tabla.reduce((s, r) => s + r[6], 0);
+    const media = totG / totJ;
+    const rk = (val, asc) => [...tabla].sort((a, b) => asc ? val(a) - val(b) : val(b) - val(a)).findIndex((r) => r[0] === MI) + 1;
+    const rkAtq = rk((r) => r[6] / r[2], false), rkDef = rk((r) => r[7] / r[2], true);
+    const porGF = [...tabla].sort((a, b) => b[6] - a[6] || a[2] - b[2]).map((r) => [r[0], r[6], r[2]]);
+    const porGC = [...tabla].sort((a, b) => a[7] - b[7] || b[2] - a[2]).map((r) => [r[0], r[7], r[2]]);
+    const distintosJ = new Set(tabla.map((r) => r[2])).size > 1;
+
+    // resultados
+    const top = [...ps].sort((a, b) => b.d - a.d || b.gf - a.gf)[0];
+    const peor = [...ps].sort((a, b) => a.d - b.d || b.gc - a.gc)[0];
+    const minima = ps.filter((x) => x.d === 1).length, goleadas = ps.filter((x) => x.d >= 3).length;
+
+    // clasificación y calendario
+    const pos = tabla.indexOf(fila) + 1;
+    const ventaja = pos === 1
+      ? [tile(`+${pts - tabla[1][1]}`, "Sobre el 2º", esc(tabla[1][0])), tile(`+${pts - tabla[2][1]}`, "Sobre el 3º", esc(tabla[2][0]))]
+      : [tile(`−${tabla[0][1] - pts}`, "Al líder", esc(tabla[0][0])), tile(`${pos}º`, "Puesto actual", `${pts} pts`)];
+    const restantes = partidosDe(g).filter((p) => !p.r && (p.l === MI || p.v === MI)).sort((a, b) => key(a).localeCompare(key(b)));
+    const puestoDe = (t) => tabla.findIndex((r) => r[0] === t) + 1;
+    const rivales = restantes.map((p) => {
+      const r = p.l === MI ? p.v : p.l, pr = puestoDe(r);
+      return `<li><span class="jn">J${p.j}</span><span class="grow">${camiseta(G.equipos[r])} ${esc(r)}<small>${fmt(p.f)}${estado(p) === "pendiente" ? " · sin resultado" : ""}</small></span><span class="rk ${pr <= 3 ? "hard" : pr >= tabla.length - 2 ? "easy" : ""}">${pr}º</span></li>`;
+    }).join("");
+    const mediaRival = restantes.length ? restantes.reduce((s, p) => s + puestoDe(p.l === MI ? p.v : p.l), 0) / restantes.length : 0;
+
+    // líderes
+    const lideres = Object.keys(D.grupos).map((k) => {
+      const t = D.grupos[k].clasificacion[0];
+      return { g: k, t: t[0], pts: t[1], j: t[2], dif: t[6] - t[7] };
+    });
+    if (!lideres.some((l) => l.t === MI)) lideres.push({ g, t: MI, pts, j, dif: gf - gc });
+    lideres.sort((a, b) => b.pts / b.j - a.pts / a.j);
+    const filasLid = lideres.map((l) => `<tr class="${l.t === MI ? "me" : ""}"><td class="team"><span class="player">${esc(l.t)}</span><small>Grupo ${l.g}</small></td><td>${l.j}</td><td class="pts">${l.pts}</td><td>${dec(l.pts / l.j)}</td><td>${l.dif > 0 ? "+" : ""}${l.dif}</td></tr>`).join("");
+
+    const evo = D.evolucion || [];
+    return `
+      <h2 class="sec">Rachas <small>${esc(MI)} · tras la jornada ${D.actualizado.jornada}</small></h2>
+      <div class="tiles">
+        ${tile(actualV, actualV === 1 ? "Victoria seguida" : "Victorias seguidas", `Mejor: ${mejorV}`)}
+        ${tile(actualSP, "Partidos sin perder", `Mejor: ${mejorSP}`)}
+        ${tile(ceros, "Porterías a cero", `de ${ps.length} partidos`)}
+        ${tile(sinMarcar, "Partidos sin marcar", `de ${ps.length} partidos`)}
+      </div>
+      <div class="card formline">${ps.map((x) => `<span class="pill ${x.res}" title="J${x.p.j}: ${marcador(x.p)}">${x.res}</span>`).join("")}<small>Todos los partidos, del primero al último</small></div>
+
+      <h2 class="sec">Ataque y defensa</h2>
+      <div class="tiles">
+        ${tile(dec(gf / j), "Goles a favor / partido", `Media del grupo: ${dec(media)}`)}
+        ${tile(dec(gc / j), "Goles en contra / partido", `Media del grupo: ${dec(media)}`)}
+        ${tile(`${rkAtq}º`, "Ataque del grupo", `de ${tabla.length} equipos`)}
+        ${tile(`${rkDef}º`, "Defensa del grupo", `de ${tabla.length} equipos`)}
+      </div>
+      <h3 class="sub">Goles a favor · Grupo ${g}</h3>
+      ${barras(porGF, "Goles a favor por equipo")}
+      <h3 class="sub">Goles en contra · Grupo ${g}</h3>
+      ${barras(porGC, "Goles en contra por equipo")}
+      ${distintosJ ? `<p class="fn">Totales. No todos los equipos han jugado los mismos partidos; el puesto de ataque y defensa se calcula por partido.</p>` : ""}
+
+      <h2 class="sec">Resultados</h2>
+      <div class="tiles">
+        ${tile(`${top.gf}–${top.gc}`, "Mayor victoria", `vs ${esc(top.p.l === MI ? top.p.v : top.p.l)} · J${top.p.j}`)}
+        ${tile(`${peor.gf}–${peor.gc}`, peor.res === "P" ? "Peor derrota" : "Peor resultado", `vs ${esc(peor.p.l === MI ? peor.p.v : peor.p.l)} · J${peor.p.j}`)}
+        ${tile(minima, "Victorias por la mínima", "por 1 gol")}
+        ${tile(goleadas, "Goleadas", "por 3 goles o más")}
+      </div>
+
+      ${evo.length ? `<h2 class="sec">Evolución en la clasificación</h2>${graficoPuesto(evo, tabla.length, G.jornadas.length)}` : ""}
+
+      <h2 class="sec">Lo que queda</h2>
+      <div class="tiles two">${ventaja.join("")}</div>
+      ${restantes.length ? `<ul class="card list rivals">${rivales}</ul>
+      <p class="fn">Puesto actual de cada rival. Puesto medio de los rivales que quedan: ${dec(mediaRival)}º.</p>` : ""}
+
+      <h2 class="sec">Líderes de cada grupo</h2>
+      <div class="card table-card"><table class="standings">
+        <thead><tr><th class="team">Equipo</th><th>J</th><th>Pts</th><th>Pts/P</th><th>Dif</th></tr></thead>
+        <tbody>${filasLid}</tbody>
+      </table></div>
+      <p class="fn">Ordenados por puntos por partido.</p>`;
+  }
+
   // ---------- render ----------
   function render() {
+    const global = st.tab === "destacados" || st.tab === "estadisticas";
     document.getElementById("groups").innerHTML = Object.keys(D.grupos).map((g) =>
-      `<a href="#${new URLSearchParams({ g, t: st.tab === "destacados" ? "clasificacion" : st.tab })}" class="${Number(g) === st.g && st.tab !== "destacados" ? "on" : ""}">Grupo ${g}${Number(g) === grupoDe(MI) ? ' <span class="star" title="Grupo de ' + esc(MI) + '">●</span>' : ""}</a>`).join("");
+      `<a href="#${new URLSearchParams({ g, t: global ? "clasificacion" : st.tab })}" class="${Number(g) === st.g && !global ? "on" : ""}">Grupo ${g}${Number(g) === grupoDe(MI) ? ' <span class="star" title="Grupo de ' + esc(MI) + '">●</span>' : ""}</a>`).join("");
     document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === st.tab));
     const v = document.getElementById("view");
     v.innerHTML =
       st.tab === "jornadas" ? vistaJornadas(st.g) :
       st.tab === "equipo" ? vistaEquipo(st.g) :
       st.tab === "destacados" ? vistaDestacados() :
+      st.tab === "estadisticas" ? vistaEstadisticas() :
       vistaClasificacion(st.g);
     const pick = document.getElementById("pick");
     if (pick) pick.addEventListener("change", () => ir({ tab: "equipo", e: pick.value }));

@@ -14,6 +14,7 @@ Web (móvil) con resultados, clasificación y calendario de la Segunda División
    - Copiar la clasificación de cada grupo tal cual el PDF.
    - Sanciones de puntos: añadirlas en `ajustes` del grupo.
    - Actualizar `pichichi`, añadir el `mvp` de la jornada, reemplazar `avisos`.
+   - Añadir a `evolucion` el puesto y los puntos de RAPID tras la jornada.
    - Cambiar `actualizado.jornada` y `actualizado.fecha`.
 2. Ejecutar `node tools/check.mjs` → debe decir «Todo cuadra ✓».
 3. Abrir `index.html` en el navegador para revisar y publicar.

@@ -21,6 +21,17 @@ window.LIGA = {
   grupoPorDefecto: 3,
   actualizado: { jornada: 6, fecha: "2026-11-30" },
 
+  // Puesto y puntos de miEquipo tras cada jornada (de la clasificación de cada PDF)
+  // [jornada, puesto, puntos] — añadir una línea cada semana
+  evolucion: [
+    [1, 4, 3],
+    [2, 3, 4],
+    [3, 3, 7],
+    [4, 2, 10],
+    [5, 1, 13],
+    [6, 1, 16],
+  ],
+
   grupos: {
     // ------------------------------------------------------------------
     1: {

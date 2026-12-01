@@ -96,7 +96,7 @@ a { color: inherit; text-decoration: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs button {
   flex: 1 0 auto; border: 0; background: none; color: var(--muted);
-  font: inherit; font-weight: 600; padding: 8px 10px; border-radius: 8px; cursor: pointer;
+  font: inherit; font-size: 13.5px; font-weight: 600; padding: 8px 6px; border-radius: 8px; cursor: pointer; white-space: nowrap;
 }
 .tabs button.on { color: var(--ink); background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
 
@@ -202,6 +202,47 @@ a { color: inherit; text-decoration: none; }
 .list li.me { background: var(--accent-soft); }
 .jn { flex: 0 0 auto; font-weight: 700; color: var(--brand-2); width: 28px; }
 .avisos li { display: block; font-size: 13px; }
+
+/* ---------- estadísticas ---------- */
+.sub { font-size: 13px; font-weight: 600; color: var(--muted); margin: 14px 2px 6px; }
+.tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+@media (min-width: 560px) { .tiles { grid-template-columns: repeat(4, 1fr); } .tiles.two { grid-template-columns: repeat(2, 1fr); } }
+.tile {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 10px 12px; display: flex; flex-direction: column; gap: 2px;
+}
+.tile b { font-size: 26px; line-height: 1.1; font-weight: 800; }
+.tile span { font-size: 13px; font-weight: 600; }
+.tile small { font-size: 12px; color: var(--muted); }
+
+.formline { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 10px 12px; margin-top: 8px; }
+.formline small { flex-basis: 100%; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.formline .pill { width: 24px; height: 24px; }
+
+.bars { padding: 8px 12px; }
+.bar-row { display: grid; grid-template-columns: 118px 1fr 26px; align-items: center; gap: 8px; padding: 3px 0; }
+.bar-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-track i { display: block; height: 10px; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--draw); opacity: .55; }
+.bar-val { font-size: 13px; font-weight: 700; text-align: right; }
+.bar-row.me .bar-name, .bar-row.me .bar-val { color: var(--accent); font-weight: 800; }
+.bar-row.me .bar-track i { background: var(--accent); opacity: 1; }
+
+.chart { padding: 8px 6px 4px; }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart .gl { stroke: var(--line); stroke-width: 1; }
+.chart .ax { fill: var(--muted); font-size: 11px; }
+.chart .ln { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .dotm { fill: var(--accent); stroke: var(--card); stroke-width: 2; }
+.chart .hit { fill: transparent; }
+.chart .pt:hover .dotm { r: 6.5; }
+.chart .lbl { fill: var(--ink); font-size: 12px; font-weight: 700; }
+
+.rivals li { gap: 10px; }
+.rivals .grow { flex: 1; min-width: 0; font-weight: 600; font-size: 13px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
+.rivals .grow small { flex-basis: 100%; font-weight: 400; }
+.rk { font-weight: 700; font-size: 13px; padding: 2px 8px; border-radius: 6px; background: var(--bg); }
+.rk.hard { background: var(--accent-soft); color: var(--accent); }
+.rk.easy { color: var(--win); }
 
 /* ---------- pie ---------- */
 .foot { color: var(--muted); font-size: 12px; text-align: center; padding-top: 16px; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
