@@ -57,5 +57,17 @@ for (const [g, grupo] of Object.entries(D.grupos)) {
   }
 }
 
-console.log(errores ? `\n${errores} problema(s).` : "\nTodo cuadra ✓");
+// Goleadores de miEquipo: cada jornada debe sumar lo que marcó en el partido
+if (D.goleadores) {
+  console.log(`Goleadores de ${D.miEquipo}`);
+  const g = Object.keys(D.grupos).find((k) => D.miEquipo in D.grupos[k].equipos);
+  for (const j of D.grupos[g].jornadas) {
+    const p = j.partidos.find((x) => x.l === D.miEquipo || x.v === D.miEquipo);
+    const suma = Object.values(D.goleadores.jugadores).reduce((s, gj) => s + (gj[j.n] || 0), 0) + (D.goleadores.enPropia?.[j.n] || 0);
+    const marcados = p?.r ? (p.l === D.miEquipo ? p.r[0] : p.r[1]) : 0;
+    if (suma !== marcados) err(`J${j.n}: los goleadores suman ${suma} pero ${D.miEquipo} marcó ${marcados}`);
+  }
+}
+
+console.log(errores ?`\n${errores} problema(s).` : "\nTodo cuadra ✓");
 process.exit(errores ? 1 : 0);

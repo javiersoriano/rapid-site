@@ -32,6 +32,24 @@ window.LIGA = {
     [6, 1, 16],
   ],
 
+  // Goleadores de miEquipo: { "nombre a mostrar": { jornada: goles } }
+  // ¡Solo motes o nombres cortos, nunca nombres completos! (el repo es público)
+  // enPropia: goles en propia puerta de rivales a favor de miEquipo, por jornada.
+  // check.mjs comprueba que cada jornada suma los goles del resultado.
+  goleadores: {
+    jugadores: {
+      "Javi Mur":      { 1: 1, 3: 2 },
+      "Charly":        { 1: 1, 2: 1, 4: 1 },
+      "Juan Bonnelly": { 1: 1, 5: 1 },
+      "Yago":          { 4: 1, 6: 1 },
+      "Juan Calderón": { 4: 1, 6: 1 },
+      "Azca":          { 1: 1 },
+      "Diego":         { 5: 1 },
+      "Carlos":        { 6: 1 },
+    },
+    enPropia: { 5: 1 },
+  },
+
   grupos: {
     // ------------------------------------------------------------------
     1: {

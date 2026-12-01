@@ -193,11 +193,46 @@
       ${items}`;
   }
 
+  // Goleadores de mi equipo, ordenados por goles y luego por partidos con gol (menos = más eficaz)
+  function goleadoresMiEquipo() {
+    const G = D.goleadores; if (!G) return null;
+    const lista = Object.entries(G.jugadores).map(([n, porJ]) => {
+      const goles = Object.values(porJ).reduce((s, x) => s + x, 0);
+      return { n, porJ, goles, partidos: Object.values(porJ).filter((x) => x > 0).length };
+    }).filter((x) => x.goles > 0).sort((a, b) => b.goles - a.goles || a.partidos - b.partidos || a.n.localeCompare(b.n, "es"));
+    const propia = Object.values(G.enPropia || {}).reduce((s, x) => s + x, 0);
+    const total = lista.reduce((s, x) => s + x.goles, 0) + propia;
+    return { lista, propia, total };
+  }
+
+  function seccionGoleadoresMiEquipo() {
+    const datos = goleadoresMiEquipo(); if (!datos || !datos.lista.length) return "";
+    const g = grupoDe(MI), J = D.grupos[g].jornadas;
+    const jugada = Object.fromEntries(J.map((j) => [j.n, j.partidos.some((p) => p.r && (p.l === MI || p.v === MI))]));
+    const celdas = (porJ) => J.map((j) => {
+      const n = porJ[j.n] || 0;
+      return `<td class="gj${n ? " si" : ""}${jugada[j.n] ? "" : " fut"}">${n || (jugada[j.n] ? "·" : "")}</td>`;
+    }).join("");
+    let pos = 0, prev = null;
+    const filas = datos.lista.map((x, i) => {
+      if (x.goles !== prev) { pos = i + 1; prev = x.goles; }
+      return `<tr><td class="pos">${pos}</td><td class="team"><span class="player">${esc(x.n)}</span><small>${x.partidos} ${x.partidos === 1 ? "partido" : "partidos"} con gol</small></td>${celdas(x.porJ)}<td class="pts">${x.goles}</td></tr>`;
+    }).join("");
+    const propia = datos.propia ? `<tr class="extra"><td></td><td class="team"><span class="player">En propia puerta</span><small>del rival</small></td>${celdas(D.goleadores.enPropia)}<td class="pts">${datos.propia}</td></tr>` : "";
+    const cab = J.map((j) => `<th class="gj">J${j.n}</th>`).join("");
+    return `<h2 class="sec">Goleadores de ${esc(MI)} <small>${datos.total} goles · ${datos.lista.length} goleadores</small></h2>
+      <div class="card table-card scroll-x"><table class="standings scorers">
+        <thead><tr><th>#</th><th class="team">Jugador</th>${cab}<th>Goles</th></tr></thead>
+        <tbody>${filas}${propia}</tbody>
+      </table></div>`;
+  }
+
   function vistaDestacados() {
     const pich = D.pichichi.map(([n, t, goles], i) => `<tr class="${t === MI ? "me" : ""}"><td class="pos">${i + 1}</td><td class="team"><span class="player">${esc(n)}</span><small>${esc(t)}</small></td><td class="pts">${goles}</td></tr>`).join("");
     const mvp = [...D.mvp].reverse().map(([j, n, t]) => `<li class="${t === MI ? "me" : ""}"><span class="jn">J${j}</span><span><span class="player">${esc(n)}</span><small>${esc(t)}</small></span></li>`).join("");
     const av = D.avisos.map((a) => `<li><b>${esc(a.ref)}:</b> ${esc(a.texto)}</li>`).join("");
-    return `<h2 class="sec">Trofeo Pichichi <small>Toda la Segunda División</small></h2>
+    return `${seccionGoleadoresMiEquipo()}
+      <h2 class="sec">Trofeo Pichichi <small>Toda la Segunda División</small></h2>
       <div class="card table-card"><table class="standings"><thead><tr><th>#</th><th class="team">Jugador</th><th>Goles</th></tr></thead><tbody>${pich}</tbody></table></div>
       <h2 class="sec">MVP de la jornada</h2>
       <ul class="card list">${mvp}</ul>
@@ -371,6 +406,20 @@
       <h3 class="sub">Goles en contra · Grupo ${g}</h3>
       ${barras(porGC, "Goles en contra por equipo")}
       ${distintosJ ? `<p class="fn">Totales. No todos los equipos han jugado los mismos partidos; el puesto de ataque y defensa se calcula por partido.</p>` : ""}
+
+      ${(() => {
+        const gd = goleadoresMiEquipo(); if (!gd || !gd.lista.length) return "";
+        const max = gd.lista[0].goles, top = gd.lista.filter((x) => x.goles === max).map((x) => x.n);
+        const topTxt = esc(top.length <= 3 ? top.join(", ").replace(/, ([^,]*)$/, " y $1") : `${top.slice(0, 2).join(", ")} y ${top.length - 2} más`);
+        const enlace = `#${new URLSearchParams({ g: grupoDe(MI), t: "destacados" })}`;
+        return `<h2 class="sec">Goleadores <small><a class="more" href="${enlace}">Ver todos →</a></small></h2>
+        <div class="tiles">
+          ${tile(max, top.length > 1 ? "Máximos goleadores" : "Máximo goleador", topTxt)}
+          ${tile(gd.lista.length, "Jugadores con gol", `${gd.total} goles en total`)}
+          ${tile(`${Math.round((max / gd.total) * 100)}%`, "Goles del máximo goleador", top.length > 1 ? "cada uno" : "del total del equipo")}
+          ${tile(gd.propia, "En propia puerta", "goles a favor del rival")}
+        </div>`;
+      })()}
 
       <h2 class="sec">En toda la Segunda División <small>${rDef.total} equipos · por partido</small></h2>
       <div class="tiles">

@@ -32,6 +32,7 @@ Pasos en `data.js`:
 4. **Sanciones de puntos** (por ejemplo, «-4 puntos»): añádelas a `ajustes` del grupo. Un «no presentado» se registra con el resultado que diga el PDF (p. ej. 0-6) y una `nota`.
 5. **`evolucion`:** añade `[N, puesto de RAPID, puntos de RAPID]` según la clasificación de esta jornada.
 6. **`pichichi`:** reemplázalo por la tabla del PDF. **`mvp`:** añade `[N, jugador, equipo]`. **`avisos`:** reemplázalos por los del PDF.
+6b. **`goleadores`** (si el usuario manda la tabla de goleadores de RAPID, con columnas F1J1, F1J2…): añade los goles de la jornada a cada jugador en `goleadores.jugadores` (`{ jornada: goles }`). Los goles en propia puerta de un rival van en `goleadores.enPropia`. `check.mjs` comprueba que cada jornada suma los goles de RAPID en el resultado; si no cuadra, pregunta al usuario (normalmente es un gol en propia).
 7. **Próxima jornada:** compara el horario de la página 2 con los partidos de la jornada N+1 en `data.js` y corrige fechas y horas si han cambiado.
 8. **`actualizado`:** `{ jornada: N, fecha: "AAAA-MM-DD" }`. La fecha es la del lunes de publicación del PDF, aproximadamente.
 
@@ -55,6 +56,26 @@ Al terminar, resume para el usuario:
 - **Resultados de aplazados que no se publican.** A veces un aplazado se juega y el PDF no da el marcador, pero la clasificación ya lo incluye. Dedúcelo de la diferencia de GF/GC de ambos equipos entre jornadas (así se obtuvo Escoto FC 0-4 Spartak 94, G3 J3). Si no se puede deducir con seguridad, pregunta al usuario.
 - **Si `check.mjs` falla,** **no** cambies la clasificación para que cuadre. Busca el error de transcripción o el resultado que falta. Si la discrepancia es del propio PDF, explícasela al usuario.
 - **Los nombres de equipo** deben coincidir exactamente con las claves de `equipos`, incluidos acentos y apóstrofos («BORDER'S FC», «CICLOGÉNESIS FC», «DEGENERACIÓN DEL 96», «ESPAÑA»).
+
+## Nombres de jugadores de RAPID
+
+La tabla que manda el usuario trae nombres completos, pero **nunca escribas nombres completos ni en la web ni en el repo** (es público). Solo se muestran los jugadores que han marcado. El nombre que se muestra sigue estas reglas, por orden:
+
+1. **Mote, si lo tiene.** Están identificados por nombre e inicial del primer apellido:
+   - Javier M. → **Javi Mur**
+   - Carlos M. → **Charly**
+   - Javier A. → **Azca**
+   - Javier S. → **Chori**
+   - Javier E. → **Condi**
+   - Juan Vicente → **Janvi**
+   - Benigno → **Beni**
+   - Francisco → **Francis**
+   - Gonzalo L. → **Rioboo**
+   - Gonzalo M. → **Maroto**
+2. **Solo el nombre**, si ningún otro jugador sin mote se llama igual (p. ej. «Yago», «Diego», «Carlos»).
+3. **Nombre y primer apellido**, si el nombre se repite (p. ej. «Juan Bonnelly», «Juan Calderón»).
+
+Si aparece un jugador nuevo y hay dudas, pregunta al usuario.
 
 ## Reglas
 
