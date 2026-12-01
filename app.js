@@ -352,8 +352,9 @@
       [gDef, "en defensa", `del Grupo ${g}`], [gAtq, "en ataque", `del Grupo ${g}`],
       [rDef, "en defensa", "de la división"], [rAtq, "en ataque", "de la división"],
       [rPpp, "en puntos por partido", "de la división"], [rDif, "en diferencia de goles", "de la división"],
-      [rCurV, "en racha de victorias actual", "de la división"], [rBestV, "en mejor racha de victorias", "de la división"],
-      [rCurSP, "en racha sin perder", "de la división"],
+      [rCurV, "en victorias seguidas ahora", "de la división"],
+      [rBestV, "en la racha de victorias más larga de la temporada", "de la división"],
+      [rCurSP, "en partidos seguidos sin perder ahora", "de la división"],
     ].filter(([r]) => r.pos <= 3)
       .sort((a, b) => a[0].pos - b[0].pos)
       .map(([r, txt, ambito]) => `<li>${medalla(r.pos)}<span><b>${r.pos}º ${txt}</b> ${ambito}${conQuien(r)}</span></li>`).join("");
@@ -393,10 +394,10 @@
       </div>
       <h3 class="sub">Rachas en la división</h3>
       <div class="tiles">
-        ${tile(ord(rCurV), "Racha de victorias", `${yo.curV} seguidas ahora${conQuien(rCurV)}${record("curV", rCurV)}`, rCurV.pos)}
-        ${tile(ord(rBestV), "Mejor racha de victorias", `${yo.bestV} en la temporada${conQuien(rBestV)}${record("bestV", rBestV)}`, rBestV.pos)}
-        ${tile(ord(rCurSP), "Racha sin perder", `${yo.curSP} partidos ahora${conQuien(rCurSP)}${record("curSP", rCurSP)}`, rCurSP.pos)}
-        ${tile(ord(rBestSP), "Mejor racha sin perder", `${yo.bestSP} en la temporada${conQuien(rBestSP)}${record("bestSP", rBestSP)}`, rBestSP.pos)}
+        ${tile(yo.curV, "Victorias seguidas · ahora", `${rCurV.pos}º de la división${conQuien(rCurV)}${record("curV", rCurV)}`, rCurV.pos)}
+        ${tile(yo.bestV, "Victorias seguidas · racha más larga de la temporada", `${rBestV.pos}º de la división${conQuien(rBestV)}${record("bestV", rBestV)}`, rBestV.pos)}
+        ${tile(yo.curSP, "Partidos sin perder · ahora", `${rCurSP.pos}º de la división${conQuien(rCurSP)}${record("curSP", rCurSP)}`, rCurSP.pos)}
+        ${tile(yo.bestSP, "Partidos sin perder · racha más larga de la temporada", `${rBestSP.pos}º de la división${conQuien(rBestSP)}${record("bestSP", rBestSP)}`, rBestSP.pos)}
       </div>
       <h3 class="sub">Menos goles en contra por partido</h3>
       ${barras(topConMiEquipo(todos, "gcp", true), "Mejores defensas de la división", { ...unaDec, tip: (t, v, jj) => `${t}: ${dec(v)} goles en contra por partido (${jj} partidos)` })}
