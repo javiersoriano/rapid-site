@@ -346,23 +346,10 @@
       return ` · Récord: ${max} (${nombres(todos.filter((x) => x[campo] === max).map((x) => x.t))})`;
     };
     const ord = (r) => `${r.pos}º${r.empate ? "<sup>=</sup>" : ""}`;
-    const rPos = { pos: pos, empate: false, con: [] };
-    const logros = [
-      [rPos, "en la clasificación", `del Grupo ${g}`],
-      [gDef, "en defensa", `del Grupo ${g}`], [gAtq, "en ataque", `del Grupo ${g}`],
-      [rDef, "en defensa", "de la división"], [rAtq, "en ataque", "de la división"],
-      [rPpp, "en puntos por partido", "de la división"], [rDif, "en diferencia de goles", "de la división"],
-      [rCurV, "en victorias seguidas ahora", "de la división"],
-      [rBestV, "en la racha de victorias más larga de la temporada", "de la división"],
-      [rCurSP, "en partidos seguidos sin perder ahora", "de la división"],
-    ].filter(([r]) => r.pos <= 3)
-      .sort((a, b) => a[0].pos - b[0].pos)
-      .map(([r, txt, ambito]) => `<li>${medalla(r.pos)}<span><b>${r.pos}º ${txt}</b> ${ambito}${conQuien(r)}</span></li>`).join("");
     const unaDec = { val: dec };
 
     const evo = D.evolucion || [];
     return `
-      ${logros ? `<h2 class="sec">Medallero <small>${esc(MI)} · tras la jornada ${D.actualizado.jornada}</small></h2><ul class="card list logros">${logros}</ul>` : ""}
       <h2 class="sec">Rachas <small>${esc(MI)} · tras la jornada ${D.actualizado.jornada}</small></h2>
       <div class="tiles">
         ${tile(actualV, actualV === 1 ? "Victoria seguida" : "Victorias seguidas", `Mejor: ${mejorV}`)}
