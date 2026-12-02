@@ -131,7 +131,7 @@
     const G = D.grupos[g];
     const aj = Object.fromEntries((G.ajustes || []).map((a) => [a.equipo, a]));
     const forma = (t) => partidosDe(g).filter((p) => p.r && (p.l === t || p.v === t))
-      .sort((a, b) => key(a).localeCompare(key(b))).slice(-5)
+      .sort((a, b) => key(a).localeCompare(key(b)))
       .map((p) => `<i class="dot ${resultadoPara(p, t)}" title="${resultadoPara(p, t)}"></i>`).join("");
     const filas = G.clasificacion.map(([t, pts, j, gg, e, p, gf, gc], i) => `
       <tr class="${t === MI ? "me" : ""}">
