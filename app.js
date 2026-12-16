@@ -27,7 +27,10 @@
 
   function jornadaActual(g) {
     const js = D.grupos[g].jornadas;
-    const j = js.find((j) => j.partidos.some((p) => estado(p) === "proximo" || estado(p) === "pendiente"));
+    // Fin de la jornada según `fechas` ("16-21/11/2026" o "30/11-12/12/2026"). Los partidos
+    // aplazados a una fecha posterior no la mantienen "en curso".
+    const fin = (j) => { const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})\s*$/.exec(j.fechas || ""); return m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : null; };
+    const j = js.find((j) => j.partidos.some((p) => (estado(p) === "proximo" || estado(p) === "pendiente") && !(fin(j) && p.f > fin(j))));
     return (j || js[js.length - 1]).n;
   }
 
