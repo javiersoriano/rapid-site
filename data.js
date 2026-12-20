@@ -19,7 +19,7 @@ window.LIGA = {
   temporada: "2026-27",
   miEquipo: "RAPID",
   grupoPorDefecto: 3,
-  actualizado: { jornada: 7, fecha: "2026-12-14" },
+  actualizado: { jornada: 8, fecha: "2026-12-20" },
 
   // Puesto y puntos de miEquipo tras cada jornada (de la clasificación de cada PDF)
   // [jornada, puesto, puntos] — añadir una línea cada semana
@@ -31,6 +31,7 @@ window.LIGA = {
     [5, 1, 13],
     [6, 1, 16],
     [7, 1, 19],
+    [8, 2, 19],
   ],
 
   // Goleadores de miEquipo: { "nombre a mostrar": { jornada: goles } }
@@ -68,15 +69,15 @@ window.LIGA = {
       },
       ajustes: [],
       clasificacion: [
-        ["ZENIT DE SP",      16, 7, 5, 1, 1, 43, 13],
+        ["ZENIT DE SP",      17, 8, 5, 2, 1, 46, 16],
         ["BORDER'S FC",      14, 6, 4, 2, 0, 18, 10],
         ["BUNGA",            13, 6, 4, 1, 1, 18, 15],
-        ["SEBAGO",           10, 6, 3, 1, 2, 21, 14],
+        ["SEBAGO",           11, 7, 3, 2, 2, 24, 17],
         ["LA MAFIA",         10, 7, 3, 1, 3, 23, 22],
-        ["HURACÁN 90 ARTIC",  7, 6, 2, 1, 3, 18, 20],
-        ["CICLOGÉNESIS FC",   4, 6, 1, 1, 4, 13, 24],
-        ["INSERSO",           4, 6, 1, 1, 4, 13, 37],
-        ["SCHALKE TEMETO",    1, 6, 0, 1, 5, 12, 24],
+        ["HURACÁN 90 ARTIC", 10, 7, 3, 1, 3, 22, 22],
+        ["CICLOGÉNESIS FC",   7, 7, 2, 1, 4, 16, 26],
+        ["INSERSO",           4, 7, 1, 1, 5, 15, 41],
+        ["SCHALKE TEMETO",    1, 7, 0, 1, 6, 14, 27],
       ],
       jornadas: [
         { n: 1, fechas: "01-06/10/2026", descansa: "SEBAGO", partidos: [
@@ -122,10 +123,10 @@ window.LIGA = {
           { l: "LA MAFIA", v: "ZENIT DE SP", f: "2026-12-11", h: "19:15", r: [6, 3] },
         ]},
         { n: 8, fechas: "14-19/12/2026", descansa: "LA MAFIA", partidos: [
-          { l: "ZENIT DE SP", v: "SEBAGO", f: "2026-12-15", h: "20:45" },
-          { l: "BUNGA", v: "BORDER'S FC", f: "2026-12-18", h: "18:30" },
-          { l: "CICLOGÉNESIS FC", v: "SCHALKE TEMETO", f: "2026-12-19", h: "10:35" },
-          { l: "INSERSO", v: "HURACÁN 90 ARTIC", f: "2026-12-19", h: "14:45" },
+          { l: "ZENIT DE SP", v: "SEBAGO", f: "2026-12-15", h: "20:45", r: [3, 3] },
+          { l: "BUNGA", v: "BORDER'S FC", f: "2027-01-12", h: "20:00", nota: "Aplazado (previsto el 18/12). Nueva fecha: 12/01/2027." },
+          { l: "CICLOGÉNESIS FC", v: "SCHALKE TEMETO", f: "2026-12-19", h: "10:35", r: [3, 2] },
+          { l: "INSERSO", v: "HURACÁN 90 ARTIC", f: "2026-12-19", h: "14:45", r: [2, 4] },
         ]},
         { n: 9, fechas: "18-23/01/2027", descansa: "ZENIT DE SP", partidos: [
           { l: "SEBAGO", v: "HURACÁN 90 ARTIC", f: "2027-01-19", h: "20:00" },
@@ -152,16 +153,16 @@ window.LIGA = {
       },
       ajustes: [],
       clasificacion: [
-        ["CHICHARRITOS FC", 15, 6, 5, 0, 1, 32, 11],
+        ["CHICHARRITOS FC", 18, 7, 6, 0, 1, 40, 12],
         ["BADEN BOYS",      13, 7, 4, 1, 2, 22, 11],
-        ["WASP",            13, 7, 4, 1, 2, 28, 18],
+        ["WASP",            13, 8, 4, 1, 3, 32, 25],
+        ["BUEN INTENTO",    13, 8, 4, 1, 3, 25, 20],
         ["MAPO FC",         12, 7, 4, 0, 3, 29, 24],
-        ["INGLORIUS",       11, 7, 3, 2, 2, 21, 17],
-        ["BUEN INTENTO",    10, 7, 3, 1, 3, 22, 19],
-        ["NEW TEAM",        10, 7, 3, 1, 3, 22, 28],
-        ["INTER MITENTE",    8, 7, 2, 2, 3, 23, 18],
-        ["TME WEST HAM-ON",  5, 6, 1, 2, 3, 16, 22],
-        ["HABANEROS FR",     0, 7, 0, 0, 7, 12, 59],
+        ["INTER MITENTE",   11, 8, 3, 2, 3, 30, 22],
+        ["INGLORIUS",       11, 8, 3, 2, 3, 22, 25],
+        ["NEW TEAM",        10, 8, 3, 1, 4, 23, 31],
+        ["TME WEST HAM-ON",  8, 7, 2, 2, 3, 21, 26],
+        ["HABANEROS FR",     0, 8, 0, 0, 8, 16, 64],
       ],
       jornadas: [
         { n: 1, fechas: "01-06/10/2026", partidos: [
@@ -214,11 +215,11 @@ window.LIGA = {
           { l: "INTER MITENTE", v: "BADEN BOYS", f: "2026-12-14", h: "20:00", r: [3, 3] },
         ]},
         { n: 8, fechas: "14-19/12/2026", partidos: [
-          { l: "BUEN INTENTO", v: "NEW TEAM", f: "2026-12-14", h: "20:45" },
-          { l: "CHICHARRITOS FC", v: "INGLORIUS", f: "2026-12-17", h: "20:00" },
-          { l: "BADEN BOYS", v: "MAPO FC", f: "2026-12-18", h: "19:15" },
-          { l: "HABANEROS FR", v: "TME WEST HAM-ON", f: "2026-12-19", h: "11:25" },
-          { l: "WASP", v: "INTER MITENTE", f: "2026-12-19", h: "15:35" },
+          { l: "BUEN INTENTO", v: "NEW TEAM", f: "2026-12-14", h: "20:45", r: [3, 1] },
+          { l: "CHICHARRITOS FC", v: "INGLORIUS", f: "2026-12-17", h: "20:00", r: [8, 1] },
+          { l: "BADEN BOYS", v: "MAPO FC", f: "2026-12-18", h: "19:15", estado: "aplazado", nota: "Pendiente de fecha." },
+          { l: "HABANEROS FR", v: "TME WEST HAM-ON", f: "2026-12-19", h: "11:25", r: [4, 5] },
+          { l: "WASP", v: "INTER MITENTE", f: "2026-12-19", h: "15:35", r: [4, 7] },
         ]},
         { n: 9, fechas: "18-23/01/2027", partidos: [
           { l: "MAPO FC", v: "TME WEST HAM-ON", f: "2027-01-19", h: "20:45" },
@@ -248,16 +249,16 @@ window.LIGA = {
         { equipo: "AMERICAN PIE", pts: -4, motivo: "No presentado en J6" },
       ],
       clasificacion: [
+        ["SQUADRA AZZURRA",     21, 8, 7, 0, 1, 48, 19],
         ["RAPID",               19, 7, 6, 1, 0, 20,  7],
-        ["SQUADRA AZZURRA",     18, 7, 6, 0, 1, 43, 17],
-        ["DEGENERACIÓN DEL 96", 18, 7, 6, 0, 1, 32, 13],
-        ["ADE 71",              15, 6, 5, 0, 1, 24, 12],
+        ["DEGENERACIÓN DEL 96", 18, 8, 6, 0, 2, 34, 16],
+        ["ADE 71",              15, 7, 5, 0, 2, 26, 17],
         ["RED BULLS",            9, 7, 3, 0, 4, 23, 22],
+        ["ESPAÑA",               9, 7, 3, 0, 4, 16, 19],
         ["AMERICAN PIE",         6, 7, 3, 1, 3, 20, 18],
-        ["ESPAÑA",               6, 6, 2, 0, 4, 14, 19],
+        ["NERI",                 4, 8, 1, 1, 6, 13, 33],
         ["SPARTAK 94",           4, 7, 1, 1, 5, 14, 38],
-        ["NERI",                 1, 7, 0, 1, 6, 10, 31],
-        ["ESCOTO FC",            0, 7, 0, 0, 7, 14, 37],
+        ["ESCOTO FC",            0, 8, 0, 0, 8, 14, 39],
       ],
       jornadas: [
         { n: 1, fechas: "01-06/10/2026", partidos: [
@@ -310,11 +311,11 @@ window.LIGA = {
           { l: "RED BULLS", v: "SQUADRA AZZURRA", f: "2026-12-12", h: "10:35", r: [2, 6] },
         ]},
         { n: 8, fechas: "14-19/12/2026", partidos: [
-          { l: "SQUADRA AZZURRA", v: "ADE 71", f: "2026-12-15", h: "20:00" },
-          { l: "AMERICAN PIE", v: "SPARTAK 94", f: "2026-12-17", h: "20:45" },
-          { l: "ESPAÑA", v: "ESCOTO FC", f: "2026-12-19", h: "9:45" },
-          { l: "NERI", v: "DEGENERACIÓN DEL 96", f: "2026-12-19", h: "13:55" },
-          { l: "RAPID", v: "RED BULLS", f: "2026-12-19", h: "16:25" },
+          { l: "SQUADRA AZZURRA", v: "ADE 71", f: "2026-12-15", h: "20:00", r: [5, 2] },
+          { l: "AMERICAN PIE", v: "SPARTAK 94", f: "2026-12-17", h: "20:45", estado: "aplazado", nota: "Pendiente de fecha." },
+          { l: "ESPAÑA", v: "ESCOTO FC", f: "2026-12-19", h: "9:45", r: [2, 0] },
+          { l: "NERI", v: "DEGENERACIÓN DEL 96", f: "2026-12-19", h: "13:55", r: [3, 2] },
+          { l: "RAPID", v: "RED BULLS", f: "2026-12-19", h: "16:25", estado: "aplazado", nota: "Pendiente de fecha." },
         ]},
         { n: 9, fechas: "18-23/01/2027", partidos: [
           { l: "ADE 71", v: "DEGENERACIÓN DEL 96", f: "2027-01-18", h: "20:00" },
@@ -330,7 +331,8 @@ window.LIGA = {
   // Trofeo Pichichi (toda la Segunda División) — tal cual el último PDF
   pichichi: [
     ["MIGUEL NORIEGA ARROYO", "SQUADRA AZZURRA", 14],
-    ["ANTONIO GARCÍA MORALES", "ZENIT DE SP", 12],
+    ["ANTONIO GARCÍA MORALES", "ZENIT DE SP", 14],
+    ["ALEJANDRO PRIETO CEPEDA", "INTER MITENTE", 13],
   ],
 
   // MVP de cada jornada: [jornada, jugador, equipo]
@@ -341,11 +343,15 @@ window.LIGA = {
     [4, "ÍÑIGO FUERTES SIERRA", "RED BULLS"],
     [5, "ALEJANDRO PRIETO CEPEDA", "INTER MITENTE"],
     [6, "LUIS ORTEGA GORDILLO", "INGLORIUS"],
+    [8, "ANTONIO GARCÍA MORALES", "ZENIT DE SP"],
   ],
 
   // Avisos y sanciones — tal cual el último PDF
   avisos: [
-    { ref: "G1, J5. SEBAGO - CICLOGÉNESIS FC", texto: "4 - 2" },
     { ref: "G3, J5. ADE 71 - ESPAÑA", texto: "Martes 12 de enero de 2027, 20:45 horas." },
+    { ref: "G1, J8. BUNGA - BORDER'S FC", texto: "Martes 12 de enero de 2027, 20:00 horas." },
+    { ref: "G2, J8. BADEN BOYS - MAPO FC", texto: "Pendiente de fecha." },
+    { ref: "G3, J8. AMERICAN PIE - SPARTAK 94", texto: "Pendiente de fecha." },
+    { ref: "G3, J8. RAPID - RED BULLS", texto: "Pendiente de fecha." },
   ],
 };
