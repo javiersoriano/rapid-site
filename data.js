@@ -153,7 +153,7 @@ window.LIGA = {
       },
       ajustes: [],
       clasificacion: [
-        ["CHICHARRITOS FC", 18, 7, 6, 0, 1, 40, 12],
+        ["CHICHARRITOS FC", 19, 8, 6, 1, 1, 41, 13],
         ["BADEN BOYS",      13, 7, 4, 1, 2, 22, 11],
         ["WASP",            13, 8, 4, 1, 3, 32, 25],
         ["BUEN INTENTO",    13, 8, 4, 1, 3, 25, 20],
@@ -161,7 +161,7 @@ window.LIGA = {
         ["INTER MITENTE",   11, 8, 3, 2, 3, 30, 22],
         ["INGLORIUS",       11, 8, 3, 2, 3, 22, 25],
         ["NEW TEAM",        10, 8, 3, 1, 4, 23, 31],
-        ["TME WEST HAM-ON",  8, 7, 2, 2, 3, 21, 26],
+        ["TME WEST HAM-ON",  9, 8, 2, 3, 3, 22, 27],
         ["HABANEROS FR",     0, 8, 0, 0, 8, 16, 64],
       ],
       jornadas: [
@@ -202,7 +202,7 @@ window.LIGA = {
         ]},
         { n: 6, fechas: "23-28/11/2026", partidos: [
           { l: "WASP", v: "NEW TEAM", f: "2026-11-24", h: "20:00", r: [9, 1] },
-          { l: "CHICHARRITOS FC", v: "TME WEST HAM-ON", f: "2026-11-26", h: "20:45", estado: "aplazado" },
+          { l: "CHICHARRITOS FC", v: "TME WEST HAM-ON", f: "2026-11-26", h: "20:45", r: [1, 1], nota: "Aplazado (previsto el 26/11). Resultado publicado en la jornada 8, sin fecha." },
           { l: "INTER MITENTE", v: "MAPO FC", f: "2026-11-28", h: "9:45", r: [2, 3] },
           { l: "BUEN INTENTO", v: "HABANEROS FR", f: "2026-11-28", h: "13:55", r: [8, 1] },
           { l: "BADEN BOYS", v: "INGLORIUS", f: "2026-11-28", h: "16:25", r: [1, 2] },
@@ -315,7 +315,7 @@ window.LIGA = {
           { l: "AMERICAN PIE", v: "SPARTAK 94", f: "2026-12-17", h: "20:45", estado: "aplazado", nota: "Pendiente de fecha." },
           { l: "ESPAÑA", v: "ESCOTO FC", f: "2026-12-19", h: "9:45", r: [2, 0] },
           { l: "NERI", v: "DEGENERACIÓN DEL 96", f: "2026-12-19", h: "13:55", r: [3, 2] },
-          { l: "RAPID", v: "RED BULLS", f: "2026-12-19", h: "16:25", estado: "aplazado", nota: "Pendiente de fecha." },
+          { l: "RAPID", v: "RED BULLS", f: "2027-01-16", h: "13:05", nota: "Aplazado (previsto el 19/12). Nueva fecha: 16/01/2027." },
         ]},
         { n: 9, fechas: "18-23/01/2027", partidos: [
           { l: "ADE 71", v: "DEGENERACIÓN DEL 96", f: "2027-01-18", h: "20:00" },
@@ -348,10 +348,11 @@ window.LIGA = {
 
   // Avisos y sanciones — tal cual el último PDF
   avisos: [
+    { ref: "G2, J6. CHICHARRITOS FC - TME WEST HAM-ON", texto: "1 - 1" },
     { ref: "G3, J5. ADE 71 - ESPAÑA", texto: "Martes 12 de enero de 2027, 20:45 horas." },
     { ref: "G1, J8. BUNGA - BORDER'S FC", texto: "Martes 12 de enero de 2027, 20:00 horas." },
+    { ref: "G3, J8. RAPID - RED BULLS", texto: "Sábado 16 de enero de 2027, 13:05 horas." },
     { ref: "G2, J8. BADEN BOYS - MAPO FC", texto: "Pendiente de fecha." },
     { ref: "G3, J8. AMERICAN PIE - SPARTAK 94", texto: "Pendiente de fecha." },
-    { ref: "G3, J8. RAPID - RED BULLS", texto: "Pendiente de fecha." },
   ],
 };
